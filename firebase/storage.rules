@@ -1,0 +1,11 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /videos/{id} {
+      allow create: if request.auth != null
+        && request.resource.size < 150 * 1024 * 1024
+        && request.resource.contentType.matches('video/.*');
+      allow read, delete: if request.auth != null && request.auth.uid == 'GANTI_UID_ADMIN';
+    }
+  }
+}

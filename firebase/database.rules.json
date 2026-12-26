@@ -1,0 +1,16 @@
+{"rules":{
+ "admins":{"$u":{".read":"auth.uid === $u"}},
+ "videos":{".read":true,".write":"root.child('admins/'+auth.uid).val() === true",
+   "$id":{".write":"root.child('admins/'+auth.uid).val() === true"}},
+ "pending":{".read":"root.child('admins/'+auth.uid).val() === true",
+   "$id":{".write":"root.child('admins/'+auth.uid).val() === true || (auth != null && !data.exists() && newData.child('owner').val() === auth.uid)",
+     ".validate":"newData.child('title').isString() && newData.child('title').val().length <= 80"}},
+ "files":{"$id":{".read":"root.child('videos/'+$id).exists() || root.child('admins/'+auth.uid).val() === true",
+   ".write":"root.child('admins/'+auth.uid).val() === true || (auth != null && !data.exists() && root.child('pending/'+$id+'/owner').val() === auth.uid)",
+   ".validate":"newData.isString() && newData.val().beginsWith('data:video/') && newData.val().length < 9800000"}},
+ "views":{".read":true,"$id":{".write":"auth != null && (newData.val() === data.val() + 1 || (!data.exists() && newData.val() === 1) || root.child('admins/'+auth.uid).val() === true)"}},
+ "likes":{"$id":{".read":true,".write":"root.child('admins/'+auth.uid).val() === true","$u":{".write":"auth.uid === $u",".validate":"newData.val() === true"}}},
+ "comments":{"$id":{".read":true,".write":"root.child('admins/'+auth.uid).val() === true",
+   "$c":{".write":"auth != null && !data.exists()",".validate":"newData.child('uid').val() === auth.uid && newData.child('text').val().length <= 300 && !newData.child('text').val().matches(/(http|www[.]|[.]com|[.]ai|t[.]me)/i)"}}},
+ "reports":{".read":"root.child('admins/'+auth.uid).val() === true","$id":{".write":"root.child('admins/'+auth.uid).val() === true","$u":{".write":"auth.uid === $u"}}}
+}}
