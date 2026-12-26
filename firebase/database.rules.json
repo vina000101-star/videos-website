@@ -1,0 +1,35 @@
+{
+  "rules": {
+    "admins": { ".read": false, ".write": false },
+    "videos": {
+      ".read": true,
+      "$id": {
+        ".write": "auth != null && ((!data.exists() && newData.child('owner').val() === auth.uid) || (data.exists() && data.child('owner').val() === auth.uid))",
+        ".validate": "newData.hasChildren(['title','url','owner','ts']) && newData.child('title').isString() && newData.child('title').val().length <= 80 && newData.child('url').isString() && newData.child('owner').val() === auth.uid"
+      }
+    },
+    "pending": { ".read": false, ".write": false },
+    "files": {
+      "$id": { ".read": true, ".write": false }
+    },
+    "views": {
+      ".read": true,
+      "$id": { ".write": "auth != null && (newData.val() === data.val() + 1 || (!data.exists() && newData.val() === 1))" }
+    },
+    "likes": {
+      "$id": { ".read": true, "$uid": { ".write": "auth != null && auth.uid === $uid", ".validate": "newData.val() === true" } }
+    },
+    "comments": {
+      "$id": {
+        ".read": true,
+        "$commentId": {
+          ".write": "auth != null && !data.exists() && newData.child('uid').val() === auth.uid",
+          ".validate": "newData.child('text').isString() && newData.child('text').val().length > 0 && newData.child('text').val().length <= 300 && !newData.child('text').val().matches(/(http|www[.]|[.]com|[.]ai|t[.]me)/i)"
+        }
+      }
+    },
+    "reports": {
+      "$id": { ".read": false, "$uid": { ".write": "auth != null && auth.uid === $uid", ".validate": "newData.val() === true" } }
+    }
+  }
+}

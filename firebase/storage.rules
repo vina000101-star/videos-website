@@ -1,0 +1,14 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /videos/{id} {
+      // Video dapat ditonton publik; upload hanya oleh pengguna yang sudah terautentikasi
+      // (termasuk Anonymous Authentication) dan dibatasi maksimal 150 MB.
+      allow read: if true;
+      allow create: if request.auth != null
+        && request.resource.size <= 150 * 1024 * 1024
+        && request.resource.contentType.matches('video/.*');
+      allow update, delete: if false;
+    }
+  }
+}
